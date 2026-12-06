@@ -1,0 +1,24 @@
+{
+  "name": "grok-pr-review",
+  "version": "1.0.0",
+  "description": "AI code review for GitHub pull requests, powered by xAI Grok.",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "github-action",
+    "code-review",
+    "grok",
+    "xai",
+    "ai",
+    "pull-request"
+  ],
+  "author": "naver323-dev",
+  "license": "MIT"
+}

@@ -1,0 +1,120 @@
+name: 'Grok PR Review'
+description: 'AI code review for pull requests, powered by xAI Grok. Inline comments, severity levels and one-click suggestions.'
+author: 'naver323-dev'
+branding:
+  icon: 'eye'
+  color: 'gray-dark'
+
+inputs:
+  xai-api-key:
+    description: 'Your xAI API key (store it as a secret, e.g. secrets.XAI_API_KEY). When empty, the review is skipped without failing.'
+    required: false
+    default: ''
+  github-token:
+    description: 'Token used to read the pull request and post the review. Needs pull-requests: write.'
+    required: false
+    default: ${{ github.token }}
+  model:
+    description: 'Grok model to use.'
+    required: false
+    default: 'grok-4.7'
+  language:
+    description: 'Language for the review text, e.g. English, Korean, Japanese.'
+    required: false
+    default: 'English'
+  instructions:
+    description: 'Extra review instructions, e.g. "We use Django; flag missing migrations."'
+    required: false
+    default: ''
+  guidelines-file:
+    description: 'Path to a Markdown file with review guidelines, read from the base branch. Ignored if missing.'
+    required: false
+    default: '.github/grok-review.md'
+  include:
+    description: 'Only review files matching these glob patterns (comma or newline separated).'
+    required: false
+    default: ''
+  exclude:
+    description: 'Skip files matching these glob patterns, in addition to the default excludes (lock files, minified and generated files).'
+    required: false
+    default: ''
+  use-default-excludes:
+    description: 'Skip lock files, minified files, source maps, snapshots, vendor and dist folders.'
+    required: false
+    default: 'true'
+  min-severity:
+    description: 'Lowest severity to report: critical, major, minor or nit.'
+    required: false
+    default: 'minor'
+  max-comments:
+    description: 'Maximum number of inline comments. Extra findings are listed in the review summary.'
+    required: false
+    default: '20'
+  suggestions:
+    description: 'Attach GitHub suggested changes (one-click fixes) when Grok proposes a small replacement.'
+    required: false
+    default: 'true'
+  incremental:
+    description: 'On new pushes, only review commits added since the last Grok review.'
+    required: false
+    default: 'true'
+  review-drafts:
+    description: 'Also review draft pull requests.'
+    required: false
+    default: 'false'
+  skip-label:
+    description: 'Pull requests with this label are not reviewed.'
+    required: false
+    default: 'no-grok-review'
+  trigger-phrase:
+    description: 'For issue_comment events: a comment starting with this phrase (by a maintainer) requests a full review. Text after it is passed to Grok as a note.'
+    required: false
+    default: '/grok review'
+  pr-number:
+    description: 'Review this pull request number instead of the one from the event (useful with workflow_dispatch).'
+    required: false
+    default: ''
+  fail-on-severity:
+    description: 'Fail the step when findings at or above this severity exist: none, critical, major, minor or nit.'
+    required: false
+    default: 'none'
+  max-diff-chars:
+    description: 'Maximum characters of diff sent to Grok. Files beyond the budget are listed as not reviewed.'
+    required: false
+    default: '150000'
+  max-output-tokens:
+    description: 'Maximum tokens Grok may generate for the review.'
+    required: false
+    default: '16000'
+  reasoning-effort:
+    description: 'Optional reasoning effort passed to the model (supported values depend on the model).'
+    required: false
+    default: ''
+  api-base-url:
+    description: 'Base URL of the xAI API.'
+    required: false
+    default: 'https://api.x.ai/v1'
+  dry-run:
+    description: 'Print the review to the log and job summary instead of posting it.'
+    required: false
+    default: 'false'
+
+outputs:
+  skipped:
+    description: '"true" when no review was made (no API key, draft, nothing to review, already reviewed, ...).'
+  verdict:
+    description: 'approve, comment or request_changes.'
+  comments:
+    description: 'Number of inline comments posted.'
+  findings:
+    description: 'All findings as a JSON array.'
+  reviewed-sha:
+    description: 'Head commit that was reviewed.'
+  review-id:
+    description: 'ID of the posted review.'
+  review-url:
+    description: 'URL of the posted review.'
+
+runs:
+  using: 'node24'
+  main: 'src/index.js'
