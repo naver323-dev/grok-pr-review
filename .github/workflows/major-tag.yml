@@ -1,0 +1,29 @@
+# Keeps the major version tag (e.g. v1) pointing at the latest v1.x.y release,
+# so users can write `uses: owner/repo@v1`.
+name: Update major version tag
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Move the major tag to this release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          MAJOR="${TAG%%.*}"
+          if ! [[ "$MAJOR" =~ ^v[0-9]+$ ]]; then
+            echo "Tag $TAG is not of the form vX.Y.Z; nothing to do."
+            exit 0
+          fi
+          git tag -f "$MAJOR"
+          git push -f origin "refs/tags/$MAJOR"
+          echo "Moved $MAJOR to $TAG ($(git rev-parse --short HEAD))"
